@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF8A00;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#FF5E3A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF2A6D;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#48BB78;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2F855A;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#grad1)" filter="url(#shadow)" />
+
+  <!-- Straw -->
+  <path d="M 290 80 L 350 40 L 330 20 L 270 60 Z" fill="#FFFFFF" opacity="0.9" />
+  <rect x="250" y="60" width="24" height="160" rx="12" transform="rotate(-15 262 140)" fill="#FFFFFF" opacity="0.9" />
+
+  <!-- Glass/Cup Body -->
+  <path d="M 160 160 L 180 390 C 182 415 200 435 225 435 L 287 435 C 312 435 330 415 332 390 L 352 160 Z" fill="#FFFFFF" />
+
+  <!-- Juice Fill -->
+  <path d="M 167 210 L 182 385 C 184 402 198 415 215 415 L 297 415 C 314 415 328 402 330 385 L 345 210 Q 256 240 167 210 Z" fill="#FFA500" />
+
+  <!-- Citrus Slice / Fruit Element -->
+  <circle cx="256" cy="310" r="55" fill="#FFFFFF" opacity="0.9" />
+  <circle cx="256" cy="310" r="48" fill="#FF7700" />
+  <!-- Citrus Segments -->
+  <path d="M 256 310 L 256 270 A 40 40 0 0 1 285 282 Z" fill="#FFA500" />
+  <path d="M 256 310 L 288 285 A 40 40 0 0 1 296 319 Z" fill="#FFA500" />
+  <path d="M 256 310 L 296 322 A 40 40 0 0 1 270 348 Z" fill="#FFA500" />
+  <path d="M 256 310 L 267 349 A 40 40 0 0 1 232 344 Z" fill="#FFA500" />
+  <path d="M 256 310 L 229 342 A 40 40 0 0 1 217 310 Z" fill="#FFA500" />
+  <path d="M 256 310 L 217 307 A 40 40 0 0 1 234 276 Z" fill="#FFA500" />
+
+  <!-- Mint Leaves -->
+  <path d="M 320 160 C 370 140 375 100 375 100 C 375 100 335 105 315 155 Z" fill="url(#gradLeaf)" />
+  <path d="M 335 155 C 380 165 400 135 400 135 C 400 135 365 125 330 150 Z" fill="url(#gradLeaf)" opacity="0.85" />
+</svg>

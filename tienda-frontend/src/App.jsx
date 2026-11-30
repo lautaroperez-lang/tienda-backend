@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { CarritoProvider } from './context/CarritoContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ActualizacionDisponible from './components/ActualizacionDisponible';
 import RutaProtegida from './components/RutaProtegida';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -47,6 +48,7 @@ function App() {
               </Routes>
             </main>
             <Footer />
+            <ActualizacionDisponible />
           </div>
         </CarritoProvider>
       </AuthProvider>

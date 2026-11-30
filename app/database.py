@@ -7,7 +7,11 @@ SQLALCHEMY_DATABASE_URL = os.getenv(
     "postgresql://postgres:lautaritoiresm2008@localhost:5432/ecommerce_db"
 )
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    pool_pre_ping=True,
+    pool_recycle=300,
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

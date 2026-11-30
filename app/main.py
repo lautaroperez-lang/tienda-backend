@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -14,13 +15,26 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="ModaMinimal - E-commerce API")
 
+# Compresión GZip para respuestas mayores a 1000 bytes
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+# Clase personalizada para servir archivos estáticos con cabecera Cache-Control
+class StaticConCache(StaticFiles):
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+        return response
+
+
 # Asegurar directorios para archivos estáticos antes de montar
 Path("uploads/productos").mkdir(parents=True, exist_ok=True)
 Path("app/static/demo").mkdir(parents=True, exist_ok=True)
 
-# Montar servidor de archivos estáticos
-app.mount("/static", StaticFiles(directory="uploads"), name="static")
-app.mount("/demo", StaticFiles(directory="app/static/demo"), name="demo")
+# Montar servidor de archivos estáticos con caché de 30 días
+app.mount("/static", StaticConCache(directory="uploads"), name="static")
+app.mount("/demo", StaticConCache(directory="app/static/demo"), name="demo")
 
 # Configuración CORS con orígenes controlados
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")

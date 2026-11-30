@@ -19,6 +19,8 @@ export default function ProductCard({ producto }) {
               src={imagenUrl}
               alt={nombre}
               loading="lazy"
+              width="400"
+              height="400"
               className="w-full h-full object-cover"
             />
           ) : (

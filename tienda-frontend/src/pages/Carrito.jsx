@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCarrito } from '../context/CarritoContext';
 import { crearPedido } from '../services/api';
+import { useConectado } from '../hooks/useConectado';
 
 export default function Carrito() {
   const navigate = useNavigate();
   const { items, quitar, vaciar, total } = useCarrito();
+  const online = useConectado();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
 
   const handleConfirmar = async () => {
-    if (enviando) return;
+    if (enviando || !online) return;
     setError(null);
     setEnviando(true);
 
@@ -110,17 +112,25 @@ export default function Carrito() {
               </span>
             </div>
 
-            <button
-              onClick={handleConfirmar}
-              disabled={enviando || items.length === 0}
-              className={`w-full sm:w-auto py-3 px-8 rounded-xl font-bold text-white transition duration-200 shadow-md ${
-                enviando || items.length === 0
-                  ? 'bg-slate-300 cursor-not-allowed shadow-none'
-                  : 'bg-green-600 hover:bg-green-700 hover:shadow-lg'
-              }`}
-            >
-              {enviando ? 'Confirmando pedido...' : 'Confirmar compra'}
-            </button>
+            <div className="flex flex-col items-stretch sm:items-end gap-2 w-full sm:w-auto">
+              {!online && (
+                <div className="text-amber-700 bg-amber-50 px-4 py-2 rounded-lg border border-amber-200 text-xs sm:text-sm font-medium text-center">
+                  ⚠️ Podés mirar el catálogo, pero para comprar necesitás internet
+                </div>
+              )}
+
+              <button
+                onClick={handleConfirmar}
+                disabled={enviando || items.length === 0 || !online}
+                className={`w-full sm:w-auto py-3 px-8 rounded-xl font-bold text-white transition duration-200 shadow-md ${
+                  enviando || items.length === 0 || !online
+                    ? 'bg-slate-300 cursor-not-allowed shadow-none'
+                    : 'bg-green-600 hover:bg-green-700 hover:shadow-lg'
+                }`}
+              >
+                {enviando ? 'Confirmando pedido...' : 'Confirmar compra'}
+              </button>
+            </div>
           </div>
         </div>
       )}

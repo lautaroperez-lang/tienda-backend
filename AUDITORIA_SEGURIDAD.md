@@ -1,4 +1,4 @@
-# Informe de Auditoría de Seguridad — ModaMinimal E-commerce
+# Informe de Auditoría de Seguridad — FrutiMix E-commerce
 
 **Fecha:** 24 de noviembre de 2026  
 **Alcance:** Backend (FastAPI, SQLAlchemy, Alembic) y Frontend (React, Vite)  

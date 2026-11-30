@@ -30,6 +30,7 @@ class UsuarioCreate(BaseModel):
     nombre: str
     email: EmailStr
     password: str
+    acepto_tratamiento: bool = False
 
 class UsuarioResponse(BaseModel):
     id: int

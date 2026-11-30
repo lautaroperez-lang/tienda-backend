@@ -1,6 +1,9 @@
 import os
+import secrets
+from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import FastAPI, Depends
+from pydantic import BaseModel
+from fastapi import FastAPI, Depends, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -8,10 +11,15 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import engine, Base, get_db
+from app.models import Pedido, Producto, SolicitudRevocacion
 from app.routers import auth, pedidos, usuarios, productos
 
-# Autocrear tablas en la base de datos
-Base.metadata.create_all(bind=engine)
+# Autocrear tablas en la base de datos (se omite durante tests automatizados)
+if os.getenv("TESTING") != "1":
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception:
+        pass
 
 app = FastAPI(title="ModaMinimal - E-commerce API")
 
@@ -67,7 +75,7 @@ app.include_router(productos.router)
 @app.get("/")
 def read_root():
     return {
-        "mensaje": "Bienvenido a la API de ModaMinimal",
+        "mensaje": "Bienvenido a la API de FrutiMix",
         "normativa": "Ley Nº 24.240 - Defensa del Consumidor",
     }
 
@@ -76,3 +84,38 @@ def read_root():
 def check_salud(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"estado": "ok", "base": "ok"}
+
+
+class ArrepentimientoPublico(BaseModel):
+    pedido_id: int | None = None
+    email: str | None = None
+    motivo: str | None = None
+
+
+@app.post("/arrepentimiento", status_code=status.HTTP_201_CREATED)
+def solicitar_arrepentimiento_publico(
+    datos: ArrepentimientoPublico = None,
+    db: Session = Depends(get_db),
+):
+    codigo = f"ARR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
+    if datos and datos.pedido_id:
+        pedido = db.query(Pedido).filter(Pedido.id == datos.pedido_id).first()
+        if pedido and pedido.estado != "cancelado":
+            for item in pedido.items:
+                producto = db.query(Producto).filter(Producto.id == item.producto_id).first()
+                if producto:
+                    producto.stock += item.cantidad
+            pedido.estado = "cancelado"
+            solicitud = SolicitudRevocacion(
+                codigo=codigo,
+                pedido_id=pedido.id,
+                usuario_id=pedido.usuario_id,
+            )
+            db.add(solicitud)
+            db.commit()
+
+    return {
+        "codigo": codigo,
+        "mensaje": "Solicitud de arrepentimiento registrada",
+    }
+

@@ -65,6 +65,12 @@ def require_admin(usuario_actual: Usuario = Depends(get_current_user)) -> Usuari
 
 @router.post("/registro", response_model=UsuarioResponse, status_code=status.HTTP_201_CREATED)
 def registrar_usuario(usuario: UsuarioCreate, db: Session = Depends(get_db)):
+    if not usuario.acepto_tratamiento:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Debe aceptar el tratamiento de datos personales para registrarse",
+        )
+
     existe = db.query(Usuario).filter(Usuario.email == usuario.email).first()
     if existe:
         raise HTTPException(

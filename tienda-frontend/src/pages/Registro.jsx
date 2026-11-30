@@ -31,6 +31,7 @@ export default function Registro() {
         nombre: formData.nombre,
         email: formData.email,
         password: formData.password,
+        acepto_tratamiento: formData.acepto_tratamiento,
       });
       navigate('/login');
     } catch (err) {
@@ -123,7 +124,7 @@ export default function Registro() {
                 : 'bg-blue-600 hover:bg-blue-700 shadow-md hover:shadow-lg'
             }`}
           >
-            {cargando ? 'Registrando...' : 'Registrarse'}
+            {cargando ? 'Registrando...' : 'Crear cuenta'}
           </button>
         </form>
 

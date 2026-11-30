@@ -3,10 +3,19 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getMisPedidos } from '../services/api';
 
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 export default function Arrepentimiento() {
   const { usuario } = useAuth();
   const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(false);
+
+  // Estados para formulario público sin sesión
+  const [pedidoId, setPedidoId] = useState('');
+  const [email, setEmail] = useState('');
+  const [codigoGenerado, setCodigoGenerado] = useState(null);
+  const [enviandoPublico, setEnviandoPublico] = useState(false);
+  const [errorPublico, setErrorPublico] = useState(null);
 
   useEffect(() => {
     if (usuario) {
@@ -27,6 +36,36 @@ export default function Arrepentimiento() {
         .finally(() => setCargando(false));
     }
   }, [usuario]);
+
+  const handleRevocacionPublica = async (e) => {
+    e.preventDefault();
+    setErrorPublico(null);
+    setEnviandoPublico(true);
+
+    try {
+      const response = await fetch(`${BASE_URL}/arrepentimiento`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          pedido_id: Number(pedidoId),
+          email: email,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al procesar la solicitud');
+      }
+
+      const data = await response.json();
+      setCodigoGenerado(data.codigo);
+    } catch (err) {
+      setErrorPublico(err.message || 'Error al enviar la solicitud');
+    } finally {
+      setEnviandoPublico(false);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto p-6 sm:p-8">
@@ -54,16 +93,78 @@ export default function Arrepentimiento() {
           </div>
 
           {!usuario ? (
-            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 text-center space-y-4">
-              <p className="text-slate-700 font-medium">
-                Para solicitar la revocación de una compra, debés identificarte en tu cuenta:
-              </p>
-              <Link
-                to="/login"
-                className="inline-block py-2.5 px-6 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition shadow"
-              >
-                Iniciar sesión para gestionar revocaciones
-              </Link>
+            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 space-y-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-800">Solicitud Directa de Revocación</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Podés solicitar el arrepentimiento sin iniciar sesión indicando tu número de pedido:
+                </p>
+              </div>
+
+              {codigoGenerado ? (
+                <div
+                  role="status"
+                  className="p-4 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 font-medium"
+                >
+                  Solicitud registrada con éxito. Tu código registral es: <strong>{codigoGenerado}</strong>
+                </div>
+              ) : (
+                <form onSubmit={handleRevocacionPublica} className="space-y-4 max-w-md">
+                  {errorPublico && (
+                    <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
+                      {errorPublico}
+                    </div>
+                  )}
+
+                  <div>
+                    <label htmlFor="pedido_id" className="block text-sm font-medium text-slate-700 mb-1">
+                      Número de pedido
+                    </label>
+                    <input
+                      id="pedido_id"
+                      type="number"
+                      required
+                      value={pedidoId}
+                      onChange={(e) => setPedidoId(e.target.value)}
+                      placeholder="Ej: 104"
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
+                      Correo electrónico
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="tu@email.com"
+                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={enviandoPublico}
+                    className="w-full py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition shadow"
+                  >
+                    {enviandoPublico ? 'Enviando solicitud...' : 'Solicitar arrepentimiento'}
+                  </button>
+                </form>
+              )}
+
+              <div className="pt-3 border-t border-slate-200">
+                <p className="text-xs text-slate-500 mb-1">¿Tenés una cuenta registrada?</p>
+                <Link
+                  to="/login"
+                  className="text-sm text-blue-600 font-semibold hover:underline"
+                >
+                  Iniciá sesión para revocar compras desde tu historial →
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="space-y-4">

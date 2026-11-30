@@ -19,7 +19,7 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
         <div className="flex items-center gap-6">
           <Link to="/" className="text-xl font-bold tracking-tight text-white hover:text-blue-400 transition">
-            ModaMinimal
+            FrutiMix
           </Link>
           <Link to="/" className="text-sm font-medium text-slate-300 hover:text-white transition">
             Catálogo
